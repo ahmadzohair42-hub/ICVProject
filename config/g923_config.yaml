@@ -1,0 +1,97 @@
+# Logitech G923 TRUEFORCE Racing Wheel and Pedals Configuration
+# IMPORTANT: Run `scripts/calibrate_g923.sh` (or `input_calibration`) with your
+# physical G923 connected before switching to real_robot mode so that exact
+# Linux axis indices and raw min/center/max values are verified and saved here.
+
+g923:
+  # Device discovery
+  backend: "auto" # auto | evdev | joy_linux | ros_joy | simulation
+  preferred_device_path: "" # Optional explicit path, e.g. /dev/input/event18 or /dev/input/js0
+  device_name_patterns:
+    - "Logitech G923"
+    - "G923 Racing Wheel"
+    - "Logitech"
+  vendor_id: "046d"
+  product_ids:
+    - "c266" # G923 Racing Wheel for PlayStation 4 and PC
+    - "c267" # G923 Racing Wheel for PlayStation 4 and PC (compat)
+    - "c26e" # G923 Racing Wheel for Xbox One and PC
+    - "c26d" # G923 Racing Wheel for Xbox One and PC (HID++)
+
+  # Set to true automatically by input_calibration.py once physical axes are verified
+  calibrated: false
+  require_calibration_for_real_robot: true
+
+  # Timing
+  publish_rate_hz: 50.0
+  joy_topic: "/joy"
+  normalized_topic: "/g923/normalized_input"
+  connected_topic: "/g923/connected"
+  status_topic: "/g923/status"
+
+  # Axis mappings (defaults based on common Linux hid_logitech_hidpp layout;
+  # always verify via input_calibration.py because kernel/driver modes vary)
+  axes:
+    steering:
+      axis_index: 0
+      evdev_code: "ABS_X"
+      raw_min: -32768.0
+      raw_center: 0.0
+      raw_max: 32767.0
+      invert: false
+      deadzone: 0.03
+      sensitivity: 1.0 # Exponent >0 (1.0 = linear, >1.0 = softer near center)
+      smoothing_alpha: 0.35 # EMA smoothing in (0.0, 1.0]; 1.0 disables smoothing
+      max_wheel_angle_deg: 450.0
+
+    accelerator:
+      axis_index: 1
+      evdev_code: "ABS_Y"
+      # In ROS sensor_msgs/Joy, pedals often rest at +1.0 and depress to -1.0;
+      # In raw evdev (0..255), pedals often rest at 255 and depress to 0.
+      raw_released: 1.0
+      raw_pressed: -1.0
+      invert: false
+      deadzone: 0.04
+      sensitivity: 1.0
+      smoothing_alpha: 0.30
+
+    brake:
+      axis_index: 2
+      evdev_code: "ABS_Z"
+      raw_released: 1.0
+      raw_pressed: -1.0
+      invert: false
+      deadzone: 0.04
+      sensitivity: 1.0
+      smoothing_alpha: 0.30
+
+    clutch:
+      enabled: false
+      axis_index: 3
+      evdev_code: "ABS_RZ"
+      raw_released: 1.0
+      raw_pressed: -1.0
+      invert: false
+      deadzone: 0.05
+      sensitivity: 1.0
+      smoothing_alpha: 0.30
+
+  # Physical button mappings (configurable via calibration wizard)
+  buttons:
+    deadman:
+      index: 0
+      evdev_code: "BTN_TRIGGER"
+      description: "Hold (or toggle) to enable robot movement"
+    estop:
+      index: 1
+      evdev_code: "BTN_THUMB"
+      description: "Dedicated hardware Emergency Stop trigger"
+    estop_reset:
+      index: 2
+      evdev_code: "BTN_THUMB2"
+      description: "Deliberate Emergency Stop reset (when safe)"
+    reverse_enable:
+      index: 4
+      evdev_code: "BTN_TOP2"
+      description: "Hold while stopped to request reverse (only if allow_reverse is true)"

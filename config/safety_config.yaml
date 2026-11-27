@@ -1,0 +1,29 @@
+# Safety & Watchdog Configuration
+
+safety:
+  # Always begin with zero velocity and disarmed state
+  startup_zero_velocity: true
+
+  # Operator must actively engage dead-man control before any non-zero velocity is emitted
+  require_deadman_enable: true
+  deadman_mode: "hold" # "hold" (must hold button/GUI switch) or "toggle"
+
+  # Watchdog timeouts
+  input_timeout_sec: 0.25          # Zero velocity if normalized input is older than 250 ms
+  robot_heartbeat_timeout_sec: 1.5 # Flag robot link degraded/lost if no status within 1.5 s
+
+  # Disconnection & E-stop Latching
+  stop_on_controller_disconnect: true
+  lockout_after_disconnect: true   # Never auto-resume after controller reconnects
+  lockout_after_estop: true        # Require deliberate operator reset after E-stop
+
+  # Diagnostic & state publish rate
+  publish_rate_hz: 50.0
+
+  topics:
+    estop: "/safety/estop"
+    gui_estop: "/safety/gui_estop"
+    state: "/safety/state"
+    command_allowed: "/safety/command_allowed"
+    deadman_gui: "/safety/deadman_gui"
+    estop_reset: "/safety/estop_reset"

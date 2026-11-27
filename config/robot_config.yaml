@@ -1,0 +1,48 @@
+# AgileX Limo Pro Robot & Teleoperation Control Configuration
+
+robot:
+  name: "AgileX Limo Pro"
+
+  # Operating mode: "simulation" (default, safe) or "real_robot"
+  # Simulation mode NEVER publishes movement commands to the physical /cmd_vel topic.
+  operating_mode: "simulation"
+
+  # Drive kinematic mode: "differential" or "ackermann"
+  # Verify your Limo Pro physical wheel configuration and /limo_status motion_mode
+  # before commanding movement in real_robot mode!
+  drive_mode: "differential"
+
+  # If true and /limo_status reports motion_mode, automatically verify compatibility
+  # and warn/block if configured drive_mode mismatches the physical chassis mode.
+  enforce_motion_mode_match: true
+
+  # ROS 2 Topics
+  topics:
+    cmd_vel_real: "/cmd_vel"
+    cmd_vel_sim: "/sim/cmd_vel"
+    message_type: "geometry_msgs/msg/Twist"
+    limo_status: "/limo_status"
+    odom: "/odom"
+    imu: "/imu"
+    robot_status: "/robot/status"
+    robot_connected: "/robot/connected"
+
+  # Velocity & Acceleration Limits (conservative initial defaults for safe indoor testing)
+  limits:
+    max_linear_velocity_mps: 0.50       # Forward speed limit (m/s)
+    max_reverse_velocity_mps: 0.25      # Reverse speed limit (m/s)
+    allow_reverse: false                # Disabled by default until explicitly verified & enabled
+    max_angular_velocity_radps: 1.20    # Differential drive angular speed limit (rad/s)
+    max_steering_angle_rad: 0.488       # Ackermann front steering limit (~28 deg) in rad
+    wheelbase_m: 0.20                   # Limo Pro wheelbase (m)
+    invert_steering_output: false       # Set true only if hardware steering polarity differs
+
+    # Slew-rate & braking dynamics
+    max_linear_accel_mps2: 0.80         # Smooth forward acceleration limit
+    max_linear_decel_mps2: 1.50         # Controlled deceleration limit
+    coast_decel_mps2: 0.80              # Gradual slowdown when accelerator is released
+    brake_decel_mps2: 2.50              # Active braking deceleration
+    full_brake_threshold: 0.90          # >=90% brake pedal triggers immediate zero stop
+    max_angular_accel_radps2: 3.00      # Smooth steering rate limit
+
+  control_rate_hz: 50.0
